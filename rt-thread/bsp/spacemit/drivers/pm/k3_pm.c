@@ -153,8 +153,7 @@ static int __suspend_asm_finish(rt_ubase_t arg, rt_ubase_t entry, rt_ubase_t con
 	/* must add fence */
 	asm volatile ("fence iorw, iorw");
 
-	lp45_enter_lp2(DDRC0_REG_BASE);
-	lp45_enter_lp2(DDRC1_REG_BASE);
+	ddr_enter_suspend();
 
 	__suspend_hw_process();
 
@@ -191,8 +190,7 @@ static int __suspend_asm_finish(rt_ubase_t arg, rt_ubase_t entry, rt_ubase_t con
 	/* disable M2 exit interrupt which will be consumed by big-os */
 	__plic_irq_disable(AP_C0_M2_EXIT_INT_NUM);
 
-	lp45_exit_lp2(DDRC0_REG_BASE);
-	lp45_exit_lp2(DDRC1_REG_BASE);
+	ddr_exit_suspend();
 
 	retry = 614000 * 50;
 	while (--retry)
@@ -233,8 +231,7 @@ void __spacemit_wakeup_asm(void)
 	/* disable the M2 exit interrupt and will be consumed by big-os */
 	__plic_irq_disable(AP_C0_M2_EXIT_INT_NUM);
 
-	lp45_exit_lp2(DDRC0_REG_BASE);
-	lp45_exit_lp2(DDRC1_REG_BASE);
+	ddr_exit_suspend();
 
 	__cpu_resume_enter(0);
 }
